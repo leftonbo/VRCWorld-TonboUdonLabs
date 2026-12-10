@@ -1,9 +1,9 @@
 ---
 created_at: "2026-12-10T20:14:38+09:00"
-updated_at: "2026-12-10T20:20:48+09:00"
+updated_at: "2026-12-10T20:42:33+09:00"
 category: report
 tags: [udon, canvas, input, vrchat]
-status: planned
+status: completed
 experiment_id: T431
 ---
 
@@ -44,4 +44,23 @@ Canvas は `VRCUiShape` を使う。パッドの `EventTrigger` が `UdonBehavio
 
 - C# と UdonSharp のコンパイルに成功した。Editor を起動し直し、保存済みシーンのスポーン、Canvas、ポインターの接続先、表示先、シリアライズ済み Udon プログラムのイベントを確認した。
 - Editor の Play Mode で、uGUI のイベントと `UdonManager` の Use 入力をテストから送った。押下側の2件と解放側の2件がそれぞれ同一フレームで記録され、テストで設けた3フレーム差が表示に反映された。18件送信時に、表示が直近16件に更新されることも確認した。
-- VRChat 実機での照準と入力、イベントの到着順・フレーム差は未計測。ワールドのビルド、Build & Test、アップロードは未実施。
+- 準備時の検証範囲は Editor まで。以下のクライアント側の結果は、準備後に利用者が取得した画像をもとに記録した。
+
+## ClientSim と VRChat クライアントの観測結果
+
+提供された画像で、`InputUse Down`／`Up` と Pointer 系の両方が揃う操作を比較した。矢印は連番順。`InputUse` の手を表に記載した。
+
+| 実行環境 | 手 | 押下のフレームと順序 | 解放のフレームと順序 | ログ連番 |
+| --- | --- | --- | --- | --- |
+| ClientSim | RIGHT | F358 で PointerDown ×3 → InputUse Down | F534 で PointerUp ×3 → InputUse Up | #3–#10 |
+| VRChat Desktop | RIGHT | F11170 InputUse Down → F11171 PointerDown | F11353 InputUse Up → F11354 PointerUp | #35–#38 |
+| VRChat Desktop | RIGHT | F11838 InputUse Down → F11839 PointerDown | F11962 InputUse Up → F11963 PointerUp | #39–#42 |
+| VRChat VR | RIGHT | F12434 InputUse Down → F12435 PointerDown | F12609 InputUse Up → F12610 PointerUp | #5–#8 |
+| VRChat VR | LEFT | F12845 InputUse Down → F12846 PointerDown | F12914 InputUse Up → F12915 PointerUp | #11–#14 |
+
+VRChat クライアントの画像で両方が揃う4操作は、押下・解放ともに `InputUse` が1フレーム先で、Pointer 系は各1回だった。
+3環境すべてに `InputUse` だけの操作も写っている。各操作の照準位置、クライアント版、VR コントローラー機種は画像からは確認できない。
+
+ClientSim の3重通知は、導入済み SDK と uGUI の実装で説明できる。uGUI は左・右・中ボタン（0・1・2）の状態を個別に問い合わせる。ClientSim の `ClientSimBaseInput.GetMouseButtonDown/Up(int button)` は `button` を参照せず、最後に使われた手の Use 状態を各問い合わせに返す。パッドの `EventTrigger` はボタン種別で絞らず通知するため、今回の各3回と整合する。画像のログはボタン種別を記録していないため、各通知への割り当ては未確認。
+
+Shop の長押し判定で同じフレームの `InputUse` だけを `PointerDown` に対応づけると、今回の実機サンプルでは押下の対応が取れない。`PointerDown` の時点で直前に記録した手別の Use 押下状態を参照できれば、この順序を扱える。左右同時押しや、照準を外してから離した場合の対応は、この記録では判定できない。
