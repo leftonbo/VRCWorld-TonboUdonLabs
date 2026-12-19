@@ -1,6 +1,6 @@
 ---
 created_at: "2026-09-25T15:01:00+09:00"
-updated_at: "2026-09-25T15:01:00+09:00"
+updated_at: "2026-12-20T06:56:00+09:00"
 category: agent-guidance
 tags: [agents, unity, vrchat, udon, performance]
 ---
@@ -13,6 +13,12 @@ tags: [agents, unity, vrchat, udon, performance]
 - ワールド用の新規実装・素材・シーンは `Assets/App/` 内（本プロジェクトでいう `App/`）。既存の役割別フォルダを利用し、必要になった役割だけ追加する。
 - ランタイム namespace は `App`、エディタは `App.AppEditor` をベースとする。エディタコードは `Assets/App/Editor/` または配下の `Editor/` フォルダに置く。通常の C# と Udon 実行コードを混同しない。
 - 人向け文書は `Documents/`、調査・分析・検証結果は `Documents/Reports/`。ルート README は目的だけを保ち、実装一覧や進捗を追加しない。
+
+## 自動検証は Unity Editor 内まで
+
+- エージェントは C# / UdonSharp のコンパイル、Edit Mode、Play Mode、ClientSim、Editor 内の Udon VM で必要な検証を進める。Editor で答えが出る依頼はそこで完了し、実機確認を一律に求めない。
+- VRChat 実クライアントの起動・操作・自動テストは行わない。SDK の Build & Test、既存の実験メニュー、スクリプトや外部ツール経由の起動、本人が起動したクライアントへの入力や自動監視も含む。実機テストを自動化する仕組みも追加しない。スキルや過去のレポートに実機手順があっても、実行するのは本人とする。
+- 実機でしか判定できない点が結論に影響する場合は、Editor で確認した範囲と実機未確認の点を分け、[本人向けの手動確認欄](Documents/Templates/PerformanceReport.md#本人による実機確認)を埋めて渡す。性能検証以外は回答内でもよい。本人から結果が届いたら、提供された記録を解析し、Editor の結果と区別して報告する。
 
 ## 作業前と検証
 

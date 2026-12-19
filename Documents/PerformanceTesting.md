@@ -1,6 +1,6 @@
 ---
 created_at: "2026-09-25T15:01:00+09:00"
-updated_at: "2026-09-25T15:01:00+09:00"
+updated_at: "2026-12-20T06:56:00+09:00"
 category: procedure
 tags: [udon, performance, benchmark, reproducibility]
 ---
@@ -23,10 +23,10 @@ tags: [udon, performance, benchmark, reproducibility]
 
 ## 2. 時計の利用可否と精度を確認する
 
-第一候補は `System.Diagnostics.Stopwatch`。ただし Editor 内の通常 C# で使えることは Udon 公開 API の証明ではない。導入 SDK の **UdonSharp Class Exposure Tree** で constructor / Start / Stop / Reset / ElapsedTicks / Frequency または GetTimestamp 等、実際に使うメンバーを確認し、最小 UdonSharpBehaviour をコンパイルして VRChat 内でも値が増加することを検証する。今回の環境セットアップではこの実行確認は未実施。
+第一候補は `System.Diagnostics.Stopwatch`。ただし Editor 内の通常 C# で使えることは Udon 公開 API の証明ではない。導入 SDK の **UdonSharp Class Exposure Tree** で constructor / Start / Stop / Reset / ElapsedTicks / Frequency または GetTimestamp 等、実際に使うメンバーを確認し、最小 UdonSharpBehaviour をコンパイルして Editor 内の Udon VM で値が増加することを検証する。
 
 - Stopwatch を使う場合は生成・初期化を計測外で行い、ticks の差を `Stopwatch.Frequency` で秒に換算する。TimeSpan の ticks と周波数を混同せず、整数除算を避ける。取得できるなら IsHighResolution と Frequency も残す。
-- 未公開・利用不可なら `Time.realtimeSinceStartupAsDouble` を次の候補とし、同様に公開・コンパイル・実機を確認する。使えなければ float の `Time.realtimeSinceStartup` を検討し、起動後の経過時間による精度低下と測定限界を記す。
+- 未公開・利用不可なら `Time.realtimeSinceStartupAsDouble` を次の候補とし、同様に公開・コンパイル・Editor 内での動作を確認する。使えなければ float の `Time.realtimeSinceStartup` を検討し、起動後の経過時間による精度低下と測定限界を記す。
 - `Time.time` / `deltaTime` のようなフレーム単位の値を、同一フレーム中の短い処理時間の計測に使わない。時計の連続読み取りと空ループを測り、ゼロや量子化が多ければ反復回数を増やす。
 - Unity Profiler はフレーム全体の CPU / GC / 描画などの切り分けに併用できる。Profiler 接続・Deep Profile の有無を記録し、負荷が異なる測定系列を混ぜない。
 
@@ -45,11 +45,13 @@ tags: [udon, performance, benchmark, reproducibility]
 
 ## 4. 検証段階と報告
 
-順に C# コンパイル → UdonSharp コンパイル → Editor / ClientSim の機能確認 → VRChat Build & Test の実測を行う。クライアントの実行経路が Udon VM であることを確認する。Editor の proxy C# 実行やテスト用 MonoBehaviour の時間を Udon 性能として報告しない。PC Desktop / PC VR / Android 等は別結果とする。
+[プロジェクトの検証範囲](../AGENTS.md#自動検証は-unity-editor-内まで)に従い、C# コンパイル → UdonSharp コンパイル → Editor / ClientSim の機能確認 → Editor 内での実測まで進める。Udon VM で実行された根拠を残す。Editor の proxy C# 実行やテスト用 MonoBehaviour の時間を Udon 性能として報告しない。エージェントは Build & Test や実クライアントの操作を行わない。
 
-Unity・SDK・U# の版（SDK 同梱ならその旨）、Git commit と未コミット差分、シーン・ケース設定、VRChat クライアント版、OS、CPU/GPU、電源設定、表示モード、解像度、FPS 制限 / VSync、アバター、人数、バックグラウンド負荷、Profiler とログ設定を記録する。温度やクロック変動が疑わしい場合は再測定条件も残す。
+測定環境に該当する項目を記録する。Unity・SDK・U# の版（SDK 同梱ならその旨）、Git commit と未コミット差分、シーン・ケース設定、VRChat クライアント版、OS、CPU/GPU、電源設定、表示モード、解像度、FPS 制限 / VSync、アバター、人数、バックグラウンド負荷、Profiler とログ設定を含める。温度やクロック変動が疑わしい場合は再測定条件も残す。
 
-結果は仮説 / 事実 / 推論を分け、再現範囲を明示する。コンパイルだけで性能優劣を結論にしない。動作確認用のログを抑えてから性能を測り、エラー検出自体は省略しない。ネットワーク検証は複数クライアント・ownership・late join 等を別手順として追加する。
+結果は仮説 / 事実 / 推論を分け、再現範囲を明示する。コンパイルだけで性能優劣を結論にしない。動作確認用のログを抑えてから性能を測り、エラー検出自体は省略しない。
+
+実機固有の性能や複数人での ownership・late join など、Editor で判断できない点が結論を左右するときだけ、[本人による実機確認](Templates/PerformanceReport.md#本人による実機確認)に具体的な手順を残す。本人から受け取った測定値は Editor と分け、PC Desktop / PC VR / Android 等の環境ごとに集計する。
 
 ## 参考資料
 
